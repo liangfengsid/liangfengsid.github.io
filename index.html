@@ -76,9 +76,15 @@
 
         <div class="section" id="publications">
             <div class="section-title">Selected Publications</div>
-            <div class="section-content">
-                <div style="margin-bottom: 15px;">(* Equal contribution, # Corresponding author) 
-                    <span class="badge journal">Journal</span> <span class="badge conf">Conference</span> <span class="badge arxiv">Preprint</span>
+            <div class="section-content" id="publication-list">
+                <div class="publication-legend">
+                    <span class="publication-note">(* Equal contribution, # Corresponding author)</span>
+                    <span class="badge journal">Journal</span>
+                    <span class="badge conf">Conference</span>
+                    <span class="badge arxiv">Preprint</span>
+                    <button class="publication-sort-button" id="publication-sort" type="button" aria-controls="publication-list" aria-label="Publication order: year first, then type" aria-pressed="true">
+                        Order: Year → Type
+                    </button>
                 </div>
                 
                 <!--
@@ -123,7 +129,7 @@
                     </div>
                     <div class="pub-authors">Q. Yang, Z. Deng, Y. Zhang, X. Hu#, <b>F. Liang#</b></div>
                     <div class="pub-title">"PatMask: Pluggable Adversarial Topology Masking for Multi-Agent Reinforcement Learning under Communication Disconnection"</div>
-                    <div class="pub-venue"><i>International Conference on Learning Representations (ICLR)</i>, Apr 26-30, 2027. To appear. (<b>CCF-A</b>, AR:24%)</div>
+                    <div class="pub-venue"><i>International Conference on Learning Representations (ICLR)</i>, San Francisco, USA, Apr 26-30, 2027. To appear. (<b>CCF-A</b>, AR:24%)</div>
                 </div>
                 <div class="pub">
                     <div class="pub-header"><label class="conf">ICLR'27</label> <a href="https://openreview.net/forum?id=7ml2HPLoME" target="_blank">link</a> 
@@ -131,7 +137,7 @@
                     </div>
                     <div class="pub-authors">Y. Qian, R. Zeng, S. Zhao, <b>F. Liang</b>, H. Cai, M. Tan</div>
                     <div class="pub-title">"AffectReveal: Event-Grounded Emotion Recognition Beyond Visual Appearances"</div>
-                    <div class="pub-venue"><i>International Conference on Learning Representations (ICLR)</i>, Apr 26-30, 2027. To appear. (<b>CCF-A</b>, AR:24%)</div>
+                    <div class="pub-venue"><i>International Conference on Learning Representations (ICLR)</i>, San Francisco, USA, Apr 26-30, 2027. To appear. (<b>CCF-A</b>, AR:24%)</div>
                 </div>
                 <div class="pub">
                     <div class="pub-header"><label class="conf">ACM MM'26</label> <a href="https://doi.org/10.1145/3767308.3838670" target="_blank">link</a> <a href="paper/SycoQADataset_acmmm26.pdf" target="_blank">pdf</a> <a href="paper/poster/SycoQADataset_acmmm26.pdf" target="_blank">poster</a> <a href="https://github.com/hehebamei/SycoQA.git" target="_blank">code</a></div>
@@ -356,6 +362,53 @@
     if (el) {
         var unlock = new Date(2027, 2, 20);
         if (new Date() >= unlock) el.removeAttribute('hidden');
+    }
+
+    var publicationList = document.getElementById('publication-list');
+    var sortButton = document.getElementById('publication-sort');
+    if (publicationList && sortButton) {
+        var typeOrder = { conf: 0, journal: 1, arxiv: 2 };
+        var publications = Array.prototype.map.call(publicationList.querySelectorAll('.pub'), function (publication, index) {
+            var typeLabel = publication.querySelector('label.conf, label.journal, label.arxiv');
+            var venue = publication.querySelector('.pub-venue');
+            var yearMatch = venue && venue.textContent.match(/\b(?:19|20)\d{2}\b/);
+            if (!yearMatch && typeLabel) yearMatch = typeLabel.textContent.match(/['’](\d{2})\b/);
+            var year = yearMatch ? parseInt(yearMatch[0].replace(/^['’]/, ''), 10) : 0;
+            if (year > 0 && year < 100) year += year >= 70 ? 1900 : 2000;
+
+            return {
+                element: publication,
+                index: index,
+                year: year,
+                type: typeLabel ? typeLabel.classList[0] : 'arxiv'
+            };
+        });
+        var yearFirst = true;
+
+        function sortPublications() {
+            publications.sort(function (a, b) {
+                var yearDifference = b.year - a.year;
+                var typeDifference = (typeOrder[a.type] || 0) - (typeOrder[b.type] || 0);
+                var primaryDifference = yearFirst ? yearDifference : typeDifference;
+                var secondaryDifference = yearFirst ? typeDifference : yearDifference;
+                return primaryDifference || secondaryDifference || a.index - b.index;
+            }).forEach(function (publication) {
+                publicationList.appendChild(publication.element);
+            });
+        }
+
+        sortPublications();
+        sortButton.addEventListener('click', function () {
+            yearFirst = !yearFirst;
+            sortButton.textContent = yearFirst
+                ? 'Order: Year → Type'
+                : 'Order: Type → Year';
+            sortButton.setAttribute('aria-label', yearFirst
+                ? 'Publication order: year first, then type'
+                : 'Publication order: type first, then year');
+            sortButton.setAttribute('aria-pressed', String(yearFirst));
+            sortPublications();
+        });
     }
 
     var navLinks = document.querySelectorAll('.navbar a');

@@ -262,6 +262,48 @@ body {
 }
 
 /* ---- Publications ---- */
+.publication-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-bottom: 15px;
+}
+
+.publication-legend .badge {
+    margin: 0;
+}
+
+.publication-sort-button {
+    margin-left: auto;
+    padding: 6px 12px;
+    border: 1px solid #0d47a1;
+    border-radius: 6px;
+    background: #1565c0;
+    color: #fff;
+    font: inherit;
+    font-size: 0.88em;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #0d47a1;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.publication-sort-button:hover {
+    background: #0d47a1;
+    box-shadow: 0 2px 0 #08306b;
+}
+
+.publication-sort-button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.publication-sort-button:focus-visible {
+    outline: 3px solid #90caf9;
+    outline-offset: 3px;
+}
+
 .pub {
     margin: 0 0 5px;
     padding: 3px 0 3px 12px;
